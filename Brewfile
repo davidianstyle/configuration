@@ -48,7 +48,10 @@ cask "disk-inventory-x"
 cask "docker-desktop"
 cask "elgato-stream-deck"
 cask "epic-games"
-cask "fathom"
+# fathom: upstream download URL returns 404 (cask is stale); a failed download in
+# brew bundle's parallel fetch aborts the WHOLE batch, so it's disabled until the
+# cask is fixed upstream. Re-enable when `brew fetch --cask fathom` succeeds.
+# cask "fathom"
 cask "flutter"
 cask "gcloud-cli"
 cask "google-chrome"
