@@ -85,3 +85,8 @@ fi
 
 # Load Powerlevel10k configuration
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# Turn off terminal mouse tracking left on by a dropped SSH session (e.g. Claude Code TUI)
+autoload -Uz add-zsh-hook
+_reset_mouse_modes() { printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l' }
+add-zsh-hook precmd _reset_mouse_modes

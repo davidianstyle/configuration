@@ -36,6 +36,7 @@ copy the base templates into place (e.g. `.zshrc` → `~/.zshrc`).
 
 * `.curlrc` — curl defaults
 * `.aws/config` — AWS SSO profile
+* `.ssh/config` — SSH defaults (keepalive for all hosts); append to `~/.ssh/config`
 * `Brewfile` — single source of truth for Homebrew installs (formulae, casks,
   fonts, Mac App Store apps); applied by `setup-mac.sh` via `brew bundle`
 * `dchang_key.pub` — public SSH key
