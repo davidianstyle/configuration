@@ -86,7 +86,17 @@ fi
 # Load Powerlevel10k configuration
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-# Turn off terminal mouse tracking left on by a dropped SSH session (e.g. Claude Code TUI)
+# Reset terminal modes a full-screen app (e.g. Claude Code) can leave on when it
+# dies without cleaning up, such as after a dropped SSH session:
+#   mouse tracking      -> mouse movement prints "35;69;52M"
+#   kitty keyboard      -> typing prints "9;5u" / "5:3u"
+#   modifyOtherKeys, focus reporting, hidden cursor
 autoload -Uz add-zsh-hook
-_reset_mouse_modes() { printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l' }
-add-zsh-hook precmd _reset_mouse_modes
+_reset_terminal_modes() {
+  printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l'  # mouse tracking off
+  printf '\e[<99u\e[=0u'                          # pop kitty keyboard stack, clear flags
+  printf '\e[>4m'                                 # modifyOtherKeys back to default
+  printf '\e[?1004l'                              # focus in/out reporting off
+  printf '\e[?25h'                                # show cursor
+}
+add-zsh-hook precmd _reset_terminal_modes
