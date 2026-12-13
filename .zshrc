@@ -90,3 +90,7 @@ fi
 autoload -Uz add-zsh-hook
 _reset_mouse_modes() { printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l' }
 add-zsh-hook precmd _reset_mouse_modes
+
+# show-your-work (Claude Code plugin) in Rex: turn pictures on, and send video
+# frames as PNG bytes because Rex draws the plugin's raw RGB frame files black
+[ "$TERM_PROGRAM" = rex ] && export CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1 SHOW_YOUR_WORK_SEND_BYTES=1
