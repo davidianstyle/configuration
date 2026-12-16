@@ -88,7 +88,9 @@ fi
 
 # Turn off terminal mouse tracking left on by a dropped SSH session (e.g. Claude Code TUI)
 autoload -Uz add-zsh-hook
-_reset_mouse_modes() { printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l' }
+# Written straight to the terminal: output on stdout here trips Powerlevel10k's
+# instant-prompt "console output during zsh initialization" warning.
+_reset_mouse_modes() { [[ -w $TTY ]] && printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l' >$TTY }
 add-zsh-hook precmd _reset_mouse_modes
 
 # show-your-work (Claude Code plugin) in Rex: turn pictures on, and send video
