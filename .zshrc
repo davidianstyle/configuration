@@ -86,12 +86,25 @@ fi
 # Load Powerlevel10k configuration
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-# Turn off terminal mouse tracking left on by a dropped SSH session (e.g. Claude Code TUI)
+# Reset terminal modes a full-screen app (e.g. Claude Code) can leave on when it
+# dies without cleaning up, such as after a dropped SSH session:
+#   mouse tracking      -> mouse movement prints "35;69;52M"
+#   kitty keyboard      -> typing prints "9;5u" / "5:3u"
+#   modifyOtherKeys, focus reporting, hidden cursor
 autoload -Uz add-zsh-hook
 # Written straight to the terminal: output on stdout here trips Powerlevel10k's
 # instant-prompt "console output during zsh initialization" warning.
-_reset_mouse_modes() { [[ -w $TTY ]] && printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l' >$TTY }
-add-zsh-hook precmd _reset_mouse_modes
+_reset_terminal_modes() {
+  [[ -w $TTY ]] || return 0
+  {
+    printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l'  # mouse tracking off
+    printf '\e[<99u\e[=0u'                          # pop kitty keyboard stack, clear flags
+    printf '\e[>4m'                                 # modifyOtherKeys back to default
+    printf '\e[?1004l'                              # focus in/out reporting off
+    printf '\e[?25h'                                # show cursor
+  } >$TTY
+}
+add-zsh-hook precmd _reset_terminal_modes
 
 # show-your-work (Claude Code plugin) in Rex: turn pictures on, and send video
 # frames as PNG bytes because Rex draws the plugin's raw RGB frame files black
