@@ -92,11 +92,20 @@ fi
 #   kitty keyboard      -> typing prints "9;5u" / "5:3u"
 #   modifyOtherKeys, focus reporting, hidden cursor
 autoload -Uz add-zsh-hook
+# Written straight to the terminal: output on stdout here trips Powerlevel10k's
+# instant-prompt "console output during zsh initialization" warning.
 _reset_terminal_modes() {
-  printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l'  # mouse tracking off
-  printf '\e[<99u\e[=0u'                          # pop kitty keyboard stack, clear flags
-  printf '\e[>4m'                                 # modifyOtherKeys back to default
-  printf '\e[?1004l'                              # focus in/out reporting off
-  printf '\e[?25h'                                # show cursor
+  [[ -w $TTY ]] || return 0
+  {
+    printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l'  # mouse tracking off
+    printf '\e[<99u\e[=0u'                          # pop kitty keyboard stack, clear flags
+    printf '\e[>4m'                                 # modifyOtherKeys back to default
+    printf '\e[?1004l'                              # focus in/out reporting off
+    printf '\e[?25h'                                # show cursor
+  } >$TTY
 }
 add-zsh-hook precmd _reset_terminal_modes
+
+# show-your-work (Claude Code plugin) in Rex: turn pictures on, and send video
+# frames as PNG bytes because Rex draws the plugin's raw RGB frame files black
+[ "$TERM_PROGRAM" = rex ] && export CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1 SHOW_YOUR_WORK_SEND_BYTES=1
